@@ -1,0 +1,634 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <iomanip>
+using namespace std;
+class AbstractEntity {
+public:
+    virtual void inputData() = 0;
+    virtual void displayData() = 0;
+    virtual ~AbstractEntity() {}
+};
+
+class Person : public AbstractEntity {
+private:
+    string name;
+    string nationalID;
+    string phone;
+    string dateOfBirth;
+
+public:
+    void setName(string n) { name = n; }
+    void setNationalID(string id) { nationalID = id; }
+    void setPhone(string p) { phone = p; }
+    void setDateOfBirth(string d) { dateOfBirth = d; }
+
+    string getName() { return name; }
+    string getNationalID() { return nationalID; }
+    string getPhone() { return phone; }
+    string getDateOfBirth() { return dateOfBirth; }
+
+    void inputData() override {
+        cout << "  Enter name              : "; cin >> name;
+        cout << "  Enter national ID       : "; cin >> nationalID;
+        cout << "  Enter phone             : "; cin >> phone;
+        cout << "  Enter date of birth     : "; cin >> dateOfBirth;
+    }
+
+    void displayData() override {
+        cout << "  Name          : " << name << endl;
+        cout << "  National ID   : " << nationalID << endl;
+        cout << "  Phone         : " << phone << endl;
+        cout << "  Date of Birth : " << dateOfBirth << endl;
+    }
+};
+
+class Student : public Person {
+private:
+    string studentID;
+    string academicYear;
+    string standing;
+
+public:
+    Student() : standing("Good Standing") {}
+
+    void setStudentID(string id) { studentID = id; }
+    void setAcademicYear(string y) { academicYear = y; }
+    void setStanding(string s) { standing = s; }
+
+    string getStudentID() { return studentID; }
+    string getAcademicYear() { return academicYear; }
+    string getStanding() { return standing; }
+
+    bool isOnSuspension() { return standing == "Suspension"; }
+
+    void inputData() override {
+        Person::inputData();
+        cout << "  Enter student ID        : "; cin >> studentID;
+        cout << "  Enter academic year     : "; cin >> academicYear;
+    }
+
+    void displayData() override {
+        Person::displayData();
+        cout << "  Student ID    : " << studentID << endl;
+        cout << "  Academic Year : " << academicYear << endl;
+        cout << "  Standing      : " << standing << endl;
+    }
+};
+
+class Subject : public AbstractEntity {
+private:
+    string name;
+    string code;
+    int    creditHours;
+    string department;
+    string instructor;
+    int    enrolledCount;
+    bool   isOffered;
+
+public:
+    Subject() : creditHours(3), enrolledCount(0), isOffered(true) {}
+
+    void setName(string n) { name = n; }
+    void setCode(string c) { code = c; }
+    void setCreditHours(int h) { creditHours = h; }
+    void setDepartment(string d) { department = d; }
+    void setInstructor(string i) { instructor = i; }
+    void incrementEnrolled() { enrolledCount++; }
+    void decrementEnrolled() { if (enrolledCount > 0) enrolledCount--; }
+    void setOffered(bool o) { isOffered = o; }
+
+    string getName() { return name; }
+    string getCode() { return code; }
+    int    getCreditHours() { return creditHours; }
+    string getDepartment() { return department; }
+    string getInstructor() { return instructor; }
+    int    getEnrolledCount() { return enrolledCount; }
+    bool   getIsOffered() { return isOffered; }
+
+    void inputData() override {
+        cout << "  Subject name  : "; cin >> name;
+        cout << "  Subject code  : "; cin >> code;
+        cout << "  Credit hours  : "; cin >> creditHours;
+        cout << "  Department    : "; cin >> department;
+        cout << "  Instructor    : "; cin >> instructor;
+    }
+
+    void displayData() override {
+        cout << "  Name       : " << name << endl;
+        cout << "  Code       : " << code << endl;
+        cout << "  Credits    : " << creditHours << endl;
+        cout << "  Department : " << department << endl;
+        cout << "  Instructor : " << instructor << endl;
+        cout << "  Enrolled   : " << enrolledCount << " student(s)" << endl;
+    }
+};
+
+class Exam : public Subject {
+private:
+    double score;
+    string grade;
+    double gradePoints;
+    string status;
+    string examDate;
+    int    attemptNumber;
+    bool   isRetake;
+    bool   isPublished;
+
+
+    string calcGrade(double s) {
+        if (s >= 90) return "A+";
+        if (s >= 85) return "A";
+        if (s >= 80) return "B+";
+        if (s >= 75) return "B";
+        if (s >= 70) return "C+";
+        if (s >= 65) return "C";
+        if (s >= 60) return "D+";
+        if (s >= 50) return "D";
+        return "F";
+    }
+
+    double calcGradePoints(double s) {
+        if (s >= 90) return 4.0;
+        if (s >= 85) return 3.7;
+        if (s >= 80) return 3.3;
+        if (s >= 75) return 3.0;
+        if (s >= 70) return 2.7;
+        if (s >= 65) return 2.3;
+        if (s >= 60) return 2.0;
+        if (s >= 50) return 1.0;
+        return 0.0;
+    }
+
+public:
+    Exam() : score(0), grade("F"), gradePoints(0.0),
+        status("Fail"), attemptNumber(1),
+        isRetake(false), isPublished(false) {
+    }
+
+
+    void setScore(double s) {
+        score = s;
+        grade = calcGrade(s);
+        gradePoints = calcGradePoints(s);
+        status = (s >= 50) ? "Pass" : "Fail";
+    }
+
+    void setExamDate(string d) { examDate = d; }
+    void setAttemptNumber(int a) { attemptNumber = a; isRetake = (a > 1); }
+    void publish() { isPublished = true; }
+
+    double getScore() { return score; }
+    string getGrade() { return grade; }
+    double getGradePoints() { return gradePoints; }
+    string getStatus() { return status; }
+    string getExamDate() { return examDate; }
+    int    getAttemptNumber() { return attemptNumber; }
+    bool   getIsRetake() { return isRetake; }
+    bool   getIsPublished() { return isPublished; }
+    bool   isFailed() { return status == "Fail"; }
+
+    bool updateScore(double newScore) {
+        if (isPublished) {
+            cout << "  [ERROR] Result is published. Cannot modify directly." << endl;
+            cout << "  [INFO]  A formal amendment record is required." << endl;
+            return false;
+        }
+        setScore(newScore);
+        return true;
+    }
+
+    void inputData() override {
+        Subject::inputData();
+        cout << "  Score         : "; cin >> score;
+        cout << "  Exam date (DD/MM/YYYY): "; cin >> examDate;
+        cout << "  Attempt number: "; cin >> attemptNumber;
+        isRetake = (attemptNumber > 1);
+        setScore(score);
+    }
+
+    void displayData() override {
+        Subject::displayData();
+        cout << "  -------------------------" << endl;
+        cout << "  Score    : " << fixed << setprecision(1) << score << endl;
+        cout << "  Grade    : " << grade << endl;
+        cout << "  Points   : " << fixed << setprecision(1) << gradePoints << endl;
+        cout << "  Status   : " << status << endl;
+        cout << "  Exam Date: " << examDate << endl;
+        cout << "  Attempt #: " << attemptNumber
+            << (isRetake ? "  (RETAKE)" : "") << endl;
+        cout << "  Published: " << (isPublished ? "Yes" : "No") << endl;
+    }
+};
+
+
+class Result : public Student {
+private:
+    vector<Exam> exams;
+    double gpa;
+
+
+    void calculateGPA() {
+        double totalPoints = 0, totalHours = 0;
+        for (auto& e : exams) {
+            totalPoints += e.getGradePoints() * e.getCreditHours();
+            totalHours += e.getCreditHours();
+        }
+        gpa = (totalHours > 0) ? totalPoints / totalHours : 0.0;
+
+        if (gpa >= 3.0) setStanding("Good Standing");
+        else if (gpa >= 2.0) setStanding("Probation");
+        else                 setStanding("Suspension");
+    }
+
+public:
+    Result() : gpa(0.0) {}
+
+    double getGPA() { return gpa; }
+    int    getNumExams() { return (int)exams.size(); }
+    Exam& getExam(int i) { return exams[i]; }
+
+
+    vector<string> getFailedSubjects() {
+        vector<string> failed;
+        for (auto& e : exams)
+            if (e.isFailed()) failed.push_back(e.getName());
+        return failed;
+    }
+
+
+    bool canRegisterNewSubject() {
+        if (isOnSuspension()) {
+            cout << "  [BLOCKED] Student is on Suspension. Restore standing first." << endl;
+            return false;
+        }
+        return true;
+    }
+
+    void inputData() override {
+        cout << "\n--- Personal & Academic Info ---" << endl;
+        Student::inputData();
+        int n;
+        cout << "  How many subjects? "; cin >> n;
+        exams.resize(n);
+        for (int i = 0; i < n; i++) {
+            cout << "\n  --- Subject " << i + 1 << " ---" << endl;
+            exams[i].inputData();
+        }
+        calculateGPA();
+    }
+
+    void displayData() override {
+        cout << "\n========================================" << endl;
+        cout << "            OFFICIAL TRANSCRIPT         " << endl;
+        cout << "========================================" << endl;
+        Student::displayData();
+        cout << "  GPA           : " << fixed << setprecision(2) << gpa << " / 4.00" << endl;
+        cout << "----------------------------------------" << endl;
+
+        for (int i = 0; i < (int)exams.size(); i++) {
+            cout << "\n  [ Subject " << i + 1 << " ]" << endl;
+            exams[i].displayData();
+        }
+
+        auto failed = getFailedSubjects();
+        cout << "\n----------------------------------------" << endl;
+        if (!failed.empty()) {
+            cout << "  FAILED SUBJECTS (" << failed.size() << "):" << endl;
+            for (auto& f : failed) cout << "    - " << f << endl;
+            cout << "  >> Retake required for failed subjects." << endl;
+        }
+        else {
+            cout << "  All subjects passed!" << endl;
+        }
+        cout << "========================================\n" << endl;
+    }
+
+    bool updateScore(int idx, double newScore) {
+        if (idx < 0 || idx >= (int)exams.size()) {
+            cout << "Invalid subject index." << endl;
+            return false;
+        }
+        bool ok = exams[idx].updateScore(newScore);
+        if (ok) {
+            calculateGPA();
+            cout << "  Score updated. New GPA: "
+                << fixed << setprecision(2) << gpa << endl;
+        }
+        return ok;
+    }
+
+    void publishAll() {
+        for (auto& e : exams) e.publish();
+    }
+
+    void publishOne(int idx) {
+        if (idx >= 0 && idx < (int)exams.size())
+            exams[idx].publish();
+    }
+};
+
+class UniversitySystem {
+private:
+    vector<Result>  students;
+    vector<Subject> subjects;
+
+    Result* findByName(const string& q) {
+        for (auto& s : students)
+            if (s.getName() == q) return &s;
+        return nullptr;
+    }
+
+    Result* findByStudentID(const string& q) {
+        for (auto& s : students)
+            if (s.getStudentID() == q) return &s;
+        return nullptr;
+    }
+
+    Result* findByNationalID(const string& q) {
+        for (auto& s : students)
+            if (s.getNationalID() == q) return &s;
+        return nullptr;
+    }
+
+    Result* searchStudentMenu() {
+        cout << "\n  Search by:\n"
+            "  1. Name\n"
+            "  2. Student ID\n"
+            "  3. National ID\n"
+            "  Choice: ";
+        int ch; cin >> ch;
+        string q;
+        Result* found = nullptr;
+        if (ch == 1) { cout << "  Name      : "; cin >> q; found = findByName(q); }
+        else if (ch == 2) { cout << "  Student ID : "; cin >> q; found = findByStudentID(q); }
+        else if (ch == 3) { cout << "  National ID: "; cin >> q; found = findByNationalID(q); }
+        if (!found) cout << "  [!] Student not found." << endl;
+        return found;
+    }
+
+    Subject* findSubjectByCode(const string& code) {
+        for (auto& s : subjects)
+            if (s.getCode() == code) return &s;
+        return nullptr;
+    }
+
+    Subject* findSubjectByName(const string& name) {
+        for (auto& s : subjects)
+            if (s.getName() == name) return &s;
+        return nullptr;
+    }
+
+public:
+
+    void registerStudent() {
+        Result r;
+        r.inputData();
+        students.push_back(r);
+        cout << "\n  [SUCCESS] Student registered successfully!" << endl;
+    }
+
+
+    void searchAndViewStudent() {
+        Result* s = searchStudentMenu();
+        if (s) s->displayData();
+    }
+
+
+    void updateStudentContact() {
+        cout << "\n--- Update Student Contact ---" << endl;
+        Result* s = searchStudentMenu();
+        if (!s) return;
+        string phone, dob;
+        cout << "  New phone          : "; cin >> phone;
+        cout << "  New date of birth  : "; cin >> dob;
+        s->setPhone(phone);
+        s->setDateOfBirth(dob);
+        cout << "  [SUCCESS] Contact info updated." << endl;
+    }
+
+
+    void archiveStudent() {
+        cout << "\n--- Archive (Remove) Student ---" << endl;
+        string id;
+        cout << "  Student ID: "; cin >> id;
+        for (auto it = students.begin(); it != students.end(); ++it) {
+            if (it->getStudentID() == id) {
+                cout << "  [SUCCESS] Student '" << it->getName()
+                    << "' archived and removed from active system." << endl;
+                students.erase(it);
+                return;
+            }
+        }
+        cout << "  [!] Student not found." << endl;
+    }
+
+
+    void addSubject() {
+        cout << "\n--- Add New Subject ---" << endl;
+        Subject sub;
+        sub.inputData();
+        subjects.push_back(sub);
+        cout << "  [SUCCESS] Subject added." << endl;
+    }
+
+
+    void viewAllSubjects() {
+        if (subjects.empty()) {
+            cout << "  No subjects registered yet." << endl;
+            return;
+        }
+        cout << "\n===== ALL SUBJECTS =====" << endl;
+        for (int i = 0; i < (int)subjects.size(); i++) {
+            cout << "\n  [" << i + 1 << "]" << endl;
+            subjects[i].displayData();
+        }
+    }
+
+    void searchSubject() {
+        cout << "\n  Search subject by:\n  1. Code\n  2. Name\n  Choice: ";
+        int ch; cin >> ch;
+        string q; Subject* sub = nullptr;
+        if (ch == 1) { cout << "  Code: "; cin >> q; sub = findSubjectByCode(q); }
+        else if (ch == 2) { cout << "  Name: "; cin >> q; sub = findSubjectByName(q); }
+        if (sub) sub->displayData();
+        else cout << "  [!] Subject not found." << endl;
+    }
+    void updateSubject() {
+        cout << "\n--- Update Subject ---" << endl;
+        string code;
+        cout << "  Subject code: "; cin >> code;
+        Subject* sub = findSubjectByCode(code);
+        if (!sub) { cout << "  [!] Not found." << endl; return; }
+        int h; string ins;
+        cout << "  New credit hours : "; cin >> h;   sub->setCreditHours(h);
+        cout << "  New instructor   : "; cin >> ins; sub->setInstructor(ins);
+        cout << "  [SUCCESS] Subject updated." << endl;
+    }
+
+    void deleteSubject() {
+        cout << "\n--- Delete Subject ---" << endl;
+        string code;
+        cout << "  Subject code: "; cin >> code;
+        for (auto it = subjects.begin(); it != subjects.end(); ++it) {
+            if (it->getCode() == code) {
+                if (it->getEnrolledCount() > 0) {
+                    cout << "  [BLOCKED] Cannot delete '" << it->getName()
+                        << "': " << it->getEnrolledCount()
+                        << " student(s) still enrolled." << endl;
+                    cout << "  [INFO] Deletion is allowed only after the academic year ends." << endl;
+                    return;
+                }
+                cout << "  [SUCCESS] Subject '" << it->getName() << "' deleted." << endl;
+                subjects.erase(it);
+                return;
+            }
+        }
+        cout << "  [!] Subject not found." << endl;
+    }
+
+    void updateExamScore() {
+        cout << "\n--- Correct Exam Score ---" << endl;
+        Result* s = searchStudentMenu();
+        if (!s) return;
+        if (s->getNumExams() == 0) {
+            cout << "  [!] This student has no exam records." << endl;
+            return;
+        }
+        cout << "  Subject index (0 to " << s->getNumExams() - 1 << "): ";
+        int idx; cin >> idx;
+        cout << "  New score: ";
+        double sc; cin >> sc;
+        s->updateScore(idx, sc);
+    }
+    void publishResults() {
+        cout << "\n--- Publish Student Results ---" << endl;
+        Result* s = searchStudentMenu();
+        if (!s) return;
+        s->publishAll();
+        cout << "  [SUCCESS] All results published for "
+            << s->getName() << ". They are now locked." << endl;
+    }
+
+    void viewTranscript() {
+        cout << "\n--- View Transcript ---" << endl;
+        Result* s = searchStudentMenu();
+        if (s) s->displayData();
+    }
+
+    void viewFailedBySubject() {
+        cout << "\n--- Failed Students by Subject ---" << endl;
+        string name;
+        cout << "  Subject name: "; cin >> name;
+        cout << "\n  Students who failed '" << name << "':" << endl;
+        bool found = false;
+        for (auto& s : students) {
+            for (int i = 0; i < s.getNumExams(); i++) {
+                if (s.getExam(i).getName() == name && s.getExam(i).isFailed()) {
+                    cout << "    - " << s.getName()
+                        << "  |  ID: " << s.getStudentID()
+                        << "  |  Score: " << fixed << setprecision(1)
+                        << s.getExam(i).getScore() << endl;
+                    found = true;
+                }
+            }
+        }
+        if (!found) cout << "  No failed students for this subject." << endl;
+    }
+
+    void viewGPARanking() {
+        if (students.empty()) { cout << "  No students registered." << endl; return; }
+        vector<Result*> ranked;
+        for (auto& s : students) ranked.push_back(&s);
+        sort(ranked.begin(), ranked.end(),
+            [](Result* a, Result* b) { return a->getGPA() > b->getGPA(); });
+
+        cout << "\n============= SEMESTER GPA RANKING =============" << endl;
+        cout << left
+            << setw(5) << "Rank"
+            << setw(20) << "Name"
+            << setw(14) << "Student ID"
+            << setw(8) << "GPA"
+            << "Standing" << endl;
+        cout << string(60, '-') << endl;
+        for (int i = 0; i < (int)ranked.size(); i++) {
+            cout << left
+                << setw(5) << i + 1
+                << setw(20) << ranked[i]->getName()
+                << setw(14) << ranked[i]->getStudentID()
+                << setw(8) << fixed << setprecision(2) << ranked[i]->getGPA()
+                << ranked[i]->getStanding() << endl;
+        }
+        cout << string(60, '=') << endl;
+    }
+
+    void viewSuspendedStudents() {
+        cout << "\n--- Suspended Students ---" << endl;
+        bool found = false;
+        for (auto& s : students) {
+            if (s.getStanding() == "Suspension") {
+                cout << "  [SUSPENDED] " << s.getName()
+                    << "  |  ID: " << s.getStudentID()
+                    << "  |  GPA: " << fixed << setprecision(2) << s.getGPA()
+                    << "  >> Blocked from new subject registration" << endl;
+                found = true;
+            }
+        }
+        if (!found) cout << "  No suspended students." << endl;
+    }
+
+    void run() {
+        int choice;
+        do {
+
+            cout << "     UNIVERSITY EXAM SYSTEM        " << endl;
+            cout << "  --- STUDENT ---                  " << endl;
+            cout << "  1.  Register Student             " << endl;
+            cout << "  2.  Search / View Student        " << endl;
+            cout << "  3.  Update Contact Info          " << endl;
+            cout << "  4.  Archive (Delete) Student     " << endl;
+            cout << "  --- SUBJECT ---                  " << endl;
+            cout << "  5.  Add Subject                  " << endl;
+            cout << "  6.  View All Subjects            " << endl;
+            cout << "  7.  Search Subject               " << endl;
+            cout << "  8.  Update Subject               " << endl;
+            cout << "  9.  Delete Subject               " << endl;
+            cout << "  --- EXAM & SCORES ---            " << endl;
+            cout << "  10. Correct Exam Score           " << endl;
+            cout << "  11. Publish Student Results      " << endl;
+            cout << "  --- REPORTS ---                  " << endl;
+            cout << "  12. View Full Transcript         " << endl;
+            cout << "  13. Failed Students by Subject   " << endl;
+            cout << "  14. GPA Semester Ranking         " << endl;
+            cout << "  15. View Suspended Students      " << endl;
+            cout << "  0.  Exit                         " << endl;
+            cout << "  Choice: "; cin >> choice;
+
+            switch (choice) {
+            case 1:  registerStudent();       break;
+            case 2:  searchAndViewStudent();  break;
+            case 3:  updateStudentContact();  break;
+            case 4:  archiveStudent();        break;
+            case 5:  addSubject();            break;
+            case 6:  viewAllSubjects();       break;
+            case 7:  searchSubject();         break;
+            case 8:  updateSubject();         break;
+            case 9:  deleteSubject();         break;
+            case 10: updateExamScore();       break;
+            case 11: publishResults();        break;
+            case 12: viewTranscript();        break;
+            case 13: viewFailedBySubject();   break;
+            case 14: viewGPARanking();        break;
+            case 15: viewSuspendedStudents(); break;
+            case 0:  cout << "\n  Goodbye!\n" << endl; break;
+            default: cout << "  [!] Invalid choice." << endl;
+            }
+        } while (choice != 0);
+    }
+};
+int main() {
+    UniversitySystem sys;
+    sys.run();
+    return 0;
+}
